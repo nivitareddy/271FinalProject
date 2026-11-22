@@ -12,6 +12,10 @@ from download_data import download_kaggle_dataset
 from dataset import get_data_loaders, imshow
 from model import get_model
 
+
+
+
+
 def train_model(model, criterion, optimizer, scheduler, dataloaders, dataset_sizes, device, num_epochs=25):
     since = time.time()
 

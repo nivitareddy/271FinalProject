@@ -3,3 +3,5 @@ torchvision>=0.15.0
 numpy
 matplotlib
 kaggle
+scikit-image
+captum
