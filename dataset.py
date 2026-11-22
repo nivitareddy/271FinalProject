@@ -1,32 +1,52 @@
 import os
 import torch
+import torchvision
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
+import numpy as np
+import matplotlib.pyplot as plt
 
-def get_data_loaders(data_dir, batch_size=32):
-    # Data augmentation and normalization for training
-    train_transforms = transforms.Compose([
-        transforms.Resize((224, 224)),
-        transforms.RandomHorizontalFlip(),
-        transforms.RandomRotation(10),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-    ])
+def imshow(inp, title=None):
+    """display image for Tensor."""
+    inp = inp.numpy().transpose((1, 2, 0))
+    mean = np.array([0.485, 0.456, 0.406])
+    std = np.array([0.229, 0.224, 0.225])
+    inp = std * inp + mean
+    inp = np.clip(inp, 0, 1)
+    plt.imshow(inp)
+    if title is not None:
+        plt.title(title)
+    plt.pause(0.001)
 
-    # Only resizing and normalization for validation
-    val_transforms = transforms.Compose([
-        transforms.Resize((224, 224)),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-    ])
+def get_data_loaders(data_dir='data', batch_size=4):
+    # data augmentation and normalization
+    data_transforms = {
+        'train': transforms.Compose([
+            transforms.RandomResizedCrop(224),
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+        ]),
+        'val': transforms.Compose([
+            transforms.Resize(256),
+            transforms.CenterCrop(224),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+        ]),
+    }
 
-    train_path = os.path.join(data_dir, 'train')
-    test_path = os.path.join(data_dir, 'test')
+    # maps train/val phases to the Kaggle directory structure ('training_set', 'test_set')
+    image_datasets = {
+        'train': datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train']),
+        'val': datasets.ImageFolder(os.path.join(data_dir, 'test_set'), data_transforms['val'])
+    }
 
-    train_dataset = datasets.ImageFolder(root=train_path, transform=train_transforms)
-    val_dataset = datasets.ImageFolder(root=test_path, transform=val_transforms)
+    dataloaders = {
+        x: DataLoader(image_datasets[x], batch_size=batch_size, shuffle=True, num_workers=2)
+        for x in ['train', 'val']
+    }
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=2)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=2)
+    dataset_sizes = {x: len(image_datasets[x]) for x in ['train', 'val']}
+    class_names = image_datasets['train'].classes
 
-    return train_loader, val_loader, train_dataset.classes
+    return dataloaders, dataset_sizes, class_names
