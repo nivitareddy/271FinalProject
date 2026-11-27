@@ -109,7 +109,7 @@ def main():
     exp_lr_scheduler = lr_scheduler.StepLR(optimizer, step_size=7, gamma=0.1)
 
     #train Model
-    model = train_model(model, criterion, optimizer, exp_lr_scheduler, dataloaders, dataset_sizes, device, num_epochs=25)
+    model = train_model(model, criterion, optimizer, exp_lr_scheduler, dataloaders, dataset_sizes, device, num_epochs=5) #default 25 epochs
 
     # save trained weights for future Captum integration and inference
     torch.save(model.state_dict(), "trained_model.pth")
