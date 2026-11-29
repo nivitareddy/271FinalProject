@@ -2,7 +2,7 @@ import os
 import torch
 import torchvision
 from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -35,10 +35,20 @@ def get_data_loaders(data_dir='271FinalProject/data', batch_size=4):
         ]),
     }
 
-    # maps train/val phases to the Kaggle directory structure ('training_set', 'test_set')
+
+
+    full_train = datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train'])
+    full_val   = datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['val'])
+
+    
+    # Shuffle the indices once, with a seed so the split is reproducible
+    n = len(full_train)
+    perm = torch.randperm(n, generator=torch.Generator().manual_seed(42)).tolist()
+    n_train = int(0.75 * n)
+
     image_datasets = {
-        'train': datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train']),
-        'val': datasets.ImageFolder(os.path.join(data_dir, 'test_set'), data_transforms['val'])
+        'train': Subset(full_train, perm[:n_train]),
+        'val':   Subset(full_val,   perm[n_train:]),
     }
 
     dataloaders = {
@@ -47,6 +57,6 @@ def get_data_loaders(data_dir='271FinalProject/data', batch_size=4):
     }
 
     dataset_sizes = {x: len(image_datasets[x]) for x in ['train', 'val']}
-    class_names = image_datasets['train'].classes
+    class_names = full_train.classes
 
     return dataloaders, dataset_sizes, class_names
