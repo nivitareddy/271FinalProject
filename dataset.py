@@ -16,9 +16,9 @@ def imshow(inp, title=None):
     plt.imshow(inp)
     if title is not None:
         plt.title(title)
-    plt.pause(0.001)
+    #plt.pause(0.001)
 
-def get_data_loaders(data_dir='data', batch_size=4):
+def get_data_loaders(data_dir='271FinalProject/data', batch_size=4):
     # data augmentation and normalization
     data_transforms = {
         'train': transforms.Compose([
