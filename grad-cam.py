@@ -69,13 +69,14 @@ model.eval()
 
 base_path = "data"
 dataloaders, dataset_sizes, class_names = get_data_loaders(data_dir=base_path, batch_size=4)
-val_dataset = dataloaders['val'].dataset
-val_transform = val_dataset.transform
+val_subset = dataloaders['val'].dataset
+val_imagefolder = val_subset.dataset
+val_transform = val_imagefolder.transform
 num_classes = len(class_names)
 
 
 # random instance
-image, target = val_dataset[3]
+image, target = val_subset[3]
 target_name = class_names[target]
 
 

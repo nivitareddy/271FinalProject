@@ -2,7 +2,7 @@ import os
 import torch
 import torchvision
 from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -16,9 +16,9 @@ def imshow(inp, title=None):
     plt.imshow(inp)
     if title is not None:
         plt.title(title)
-    plt.pause(0.001)
+    #plt.pause(0.001)
 
-def get_data_loaders(data_dir='data', batch_size=4):
+def get_data_loaders(data_dir='271FinalProject/data', batch_size=4):
     # data augmentation and normalization
     data_transforms = {
         'train': transforms.Compose([
@@ -38,6 +38,7 @@ def get_data_loaders(data_dir='data', batch_size=4):
     image_datasets = {
         'train': datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train']),
         'val': datasets.ImageFolder(os.path.join(data_dir, 'val_set'), data_transforms['val'])
+
     }
 
     dataloaders = {
@@ -46,6 +47,6 @@ def get_data_loaders(data_dir='data', batch_size=4):
     }
 
     dataset_sizes = {x: len(image_datasets[x]) for x in ['train', 'val']}
-    class_names = image_datasets['train'].classes
+    class_names = full_train.classes
 
     return dataloaders, dataset_sizes, class_names
