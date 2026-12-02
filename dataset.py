@@ -34,25 +34,15 @@ def get_data_loaders(data_dir='271FinalProject/data', batch_size=4):
             transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
         ]),
     }
-
-
-
-    full_train = datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train'])
-    full_val   = datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['val'])
-
     
-    # Shuffle the indices once, with a seed so the split is reproducible
-    n = len(full_train)
-    perm = torch.randperm(n, generator=torch.Generator().manual_seed(42)).tolist()
-    n_train = int(0.75 * n)
-
     image_datasets = {
-        'train': Subset(full_train, perm[:n_train]),
-        'val':   Subset(full_val,   perm[n_train:]),
+        'train': datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train']),
+        'val': datasets.ImageFolder(os.path.join(data_dir, 'val_set'), data_transforms['val'])
+
     }
 
     dataloaders = {
-        x: DataLoader(image_datasets[x], batch_size=batch_size, shuffle=True, num_workers=2)
+        x: DataLoader(image_datasets[x], batch_size=batch_size, shuffle=(x == 'train'), num_workers=2)
         for x in ['train', 'val']
     }
 

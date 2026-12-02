@@ -68,6 +68,7 @@ wandb/
 mlruns/
 data/
 datasets/
+explanations/
 
 # IDEs and Editors
 .vscode/
@@ -78,3 +79,4 @@ datasets/
 # OS metadata
 .DS_Store
 Thumbs.db
+
