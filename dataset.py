@@ -34,15 +34,14 @@ def get_data_loaders(data_dir='data', batch_size=4):
             transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
         ]),
     }
-
-    # maps train/val phases to the Kaggle directory structure ('training_set', 'test_set')
+    
     image_datasets = {
         'train': datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train']),
-        'val': datasets.ImageFolder(os.path.join(data_dir, 'test_set'), data_transforms['val'])
+        'val': datasets.ImageFolder(os.path.join(data_dir, 'val_set'), data_transforms['val'])
     }
 
     dataloaders = {
-        x: DataLoader(image_datasets[x], batch_size=batch_size, shuffle=True, num_workers=2)
+        x: DataLoader(image_datasets[x], batch_size=batch_size, shuffle=(x == 'train'), num_workers=2)
         for x in ['train', 'val']
     }
 

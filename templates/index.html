@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Preselected Image Classifier & XAI</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+    .controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .result-box { padding: 1rem; border: 1px solid #ccc; margin-bottom: 1.5rem; background: #fafafa; }
+    .plots { display: flex; flex-direction: column; gap: 1.5rem; }
+    .plots img { max-width: 100%; height: auto; border: 1px solid #ddd; }
+    .error { color: #b00020; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>XAI Viewer</h1>
+
+  <div class="controls">
+    <label for="imgSelect"><strong>Preselected image:</strong></label>
+    <select id="imgSelect">
+      {% for item in choices %}
+      <option value="{{ item.index }}">{{ item.label }}</option>
+      {% endfor %}
+    </select>
+
+    <label>
+      <input id="skipSlowCheckbox" type="checkbox"/>
+      Skip slow methods (KernelSHAP, LIME, Occlusion)
+    </label>
+
+    <button id="runBtn" type="button">Classify &amp; Generate XAI</button>
+  </div>
+
+  <div class="result-box">
+    <div><strong>Predicted class:</strong> <span id="predOut">—</span></div>
+    <div><strong>Confidence:</strong> <span id="confOut">—</span></div>
+    <div><strong>Ground-truth folder label:</strong> <span id="trueOut">—</span></div>
+    <div id="errOut" class="error"></div>
+  </div>
+
+  <div class="plots">
+    <div>
+      <h2>Primary Attribution</h2>
+      <img id="primaryImg" alt="Primary attribution plot" />
+    </div>
+    <div>
+      <h2>Layer Attribution</h2>
+      <img id="layerImg" alt="Layer attribution plot" />
+    </div>
+    <div>
+      <h2>Neuron Attribution</h2>
+      <img id="neuronImg" alt="Neuron attribution plot" />
+    </div>
+  </div>
+
+  <script>
+    const selectEl = document.getElementById("imgSelect");
+    const slowEl = document.getElementById("skipSlowCheckbox");
+    const runBtn = document.getElementById("runBtn");
+    const predOut = document.getElementById("predOut");
+    const confOut = document.getElementById("confOut");
+    const trueOut = document.getElementById("trueOut");
+    const errOut = document.getElementById("errOut");
+    const primaryImg = document.getElementById("primaryImg");
+    const layerImg = document.getElementById("layerImg");
+    const neuronImg = document.getElementById("neuronImg");
+
+    runBtn.addEventListener("click", async () => {
+      errOut.textContent = "";
+      predOut.textContent = "Running...";
+      confOut.textContent = "...";
+      trueOut.textContent = "...";
+      runBtn.disabled = true;
+
+      try {
+        const res = await fetch("/run-xai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            index: Number(selectEl.value),
+            skip_slow: slowEl.checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errOut.textContent = data.error || "Request failed.";
+          predOut.textContent = "—";
+          confOut.textContent = "—";
+          trueOut.textContent = "—";
+          return;
+        }
+
+        predOut.textContent = data.prediction;
+        confOut.textContent = data.confidence !== null ? `${(data.confidence * 100).toFixed(1)}%` : "N/A";
+        trueOut.textContent = data.true_class;
+
+        primaryImg.src = data.primary_url;
+        layerImg.src = data.layer_url;
+        neuronImg.src = data.neuron_url;
+      } catch (err) {
+        errOut.textContent = `Network error: ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
