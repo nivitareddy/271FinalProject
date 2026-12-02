@@ -53,7 +53,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--weights", default="trained_model.pth")
     parser.add_argument("--data", default="data/test_set")
-    parser.add_argument("--out", default="results")
+    parser.add_argument("--out", default="results/test")
     parser.add_argument("--batch-size", type=int, default=32)
     args = parser.parse_args()
     if args.batch_size <= 0:

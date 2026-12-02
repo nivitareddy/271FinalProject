@@ -34,7 +34,7 @@ def get_data_loaders(data_dir='data', batch_size=4):
             transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
         ]),
     }
-    
+
     image_datasets = {
         'train': datasets.ImageFolder(os.path.join(data_dir, 'training_set'), data_transforms['train']),
         'val': datasets.ImageFolder(os.path.join(data_dir, 'val_set'), data_transforms['val'])

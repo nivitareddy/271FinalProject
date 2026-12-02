@@ -5,3 +5,4 @@ matplotlib
 kaggle
 scikit-image
 captum
+scikit-learn

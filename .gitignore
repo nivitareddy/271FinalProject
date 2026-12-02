@@ -69,6 +69,7 @@ mlruns/
 data/
 datasets/
 explanations/
+results/
 
 # IDEs and Editors
 .vscode/
