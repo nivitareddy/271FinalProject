@@ -11,7 +11,7 @@ def imshow(img):
     plt.imshow(np.transpose(npimg, (1, 2, 0)))
 
 
-def get_data_loaders(data_dir='../data', batch_size=4):
+def get_data_loaders(data_dir='data', batch_size=4):
     transform = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.ToTensor(),

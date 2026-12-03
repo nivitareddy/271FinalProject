@@ -377,8 +377,8 @@ def plot_neurons(items, class_names, save_path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--weights", default="trained_model.pth")
-    parser.add_argument("--data", default="../data/test_set")
+    parser.add_argument("--weights", default="trained_model_custom.pth")
+    parser.add_argument("--data", default="data/test_set")
     parser.add_argument("--out", default="explanations")
     parser.add_argument("--num", type=int, default=4)
     parser.add_argument("--indices", type=int, nargs="+")
