@@ -96,7 +96,7 @@ def main():
     print(f"Using device: {device}")
 
     # load Data
-    dataloaders, dataset_sizes, class_names = get_data_loaders(data_dir='271FinalProject/data', batch_size=4)
+    dataloaders, dataset_sizes, class_names = get_data_loaders(data_dir='data', batch_size=4)
     print(f"Classes: {class_names}")
 
     # visualize a training batch
