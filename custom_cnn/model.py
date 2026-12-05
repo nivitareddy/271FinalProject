@@ -41,7 +41,7 @@ class Net(nn.Module):
         x = self.pool(F.relu(self.conv2(x)))
         x = self.pool(F.relu(self.conv3(x)))
         x = torch.flatten(x, 1)
-        x = F.tanh(self.fc1(x))
+        x = F.relu(self.fc1(x))
         x = self.dropout(x)
         return self.fc2(x)
 

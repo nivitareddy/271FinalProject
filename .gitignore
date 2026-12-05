@@ -70,6 +70,8 @@ data/
 datasets/
 explanations/
 results/
+custom_cnn_results/
+transfer_cnn_results/
 
 # IDEs and Editors
 .vscode/

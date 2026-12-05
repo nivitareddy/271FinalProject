@@ -51,7 +51,7 @@ def main():
 
     batch_size = 4
     trainloader, valloader, testloader, classes = get_data_loaders(
-        data_dir='data',
+        data_dir='../data',
         batch_size=batch_size,
     )
     print("Classes:", classes)
